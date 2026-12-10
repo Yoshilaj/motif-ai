@@ -250,3 +250,19 @@ dt, .faq-list summary { color: var(--ink); }
 .closing p:not(.eyebrow) { color: var(--mute); }
 @media (prefers-reduced-motion: reduce) { .closing::before { animation: none; } }
 @media (max-width: 760px) { .closing { padding-block: 112px 136px; } }
+
+/* (top: 0, not -1px: the card clips its overflow) 2026-12-10: feature cards light up on hover with the pricing card's gradient edge (.plan::before) */
+.glass-card { position: relative; transition: border-color .35s ease, box-shadow .35s ease; }
+.glass-card::before {
+  display: block; content: ""; position: absolute; top: 0; left: 18px; right: 18px; bottom: auto; height: 1px;
+  background: linear-gradient(90deg, transparent, #6699eb, #96d7d9, #efb486, transparent);
+  padding: 0; border-radius: 0; -webkit-mask: none; mask: none;
+  opacity: 0; transform: scaleX(.4); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.glass-card:hover { border-color: rgba(255, 255, 255, .18); box-shadow: 0 -10px 28px -18px #96d7d980, 0 0 0 1px #96d7d912; }
+.glass-card:hover::before { opacity: 1; transform: scaleX(1); }
+
+/* FAQ: answers open and close with a height animation (lp-faq.js) */
+.faq-list details > p { overflow: hidden; box-sizing: border-box; }
+.faq-list summary::after { transition: transform .3s ease; }
+@media (prefers-reduced-motion: reduce) { .glass-card::before { transition: none; } }
