@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#060914">
 <title>Motif をダウンロード｜Motif</title>
-<meta name="description" content="Motif の Mac 版をダウンロード。7日間、すべての機能を無料で。カードの登録は要りません。">
+<meta name="description" content="Motif（Mac・Windows）をダウンロード。7日間、すべての機能を無料で。カードの登録は要りません。">
 <link rel="canonical" href="https://motif-ai.app/download.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-48.png" type="image/png" sizes="48x48">
@@ -136,16 +136,21 @@
       <a class="btn btn-primary" id="dl" href="https://motif-ai-license.fly.dev/v1/editor/download/public" download>Mac 版をダウンロード<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5v10m-4.5-4.5L10 13.5 14.5 9M4 16.5h12"/></svg></a>
     </div>
     <p class="meta rise" id="meta" style="--d:3">始まらない場合は、上のボタンを押してください · 約 400 MB</p>
-    <p class="notmac" id="notmac" hidden>Motif は Mac 用のアプリです。Apple シリコン搭載の Mac（macOS 13 以降）で、このページを開いてください。</p>
+    <p class="notmac" id="notmac" hidden>Motif はパソコン用のアプリです。Mac（Apple シリコン・macOS 13 以降）か Windows 11 のパソコンで、このページを開いてください。</p>
 
     <div class="card rise" style="--d:5">
-      <ol class="steps">
+      <ol class="steps" id="steps-mac">
         <li><div><b>Motif.dmg を開く</b><span>ダウンロードしたファイルをダブルクリックします。</span></div></li>
         <li><div><b>Motif を「アプリケーション」へドラッグ</b><span>開いたウィンドウの中で、Motif のアイコンを移します。</span></div></li>
         <li><div><b>Motif を開いて、メールアドレスで登録</b><span>登録した日から7日間、すべての機能を無料でお使いいただけます。</span></div></li>
       </ol>
+      <ol class="steps" id="steps-win" hidden>
+        <li><div><b>Motif のインストーラーを開く</b><span>ダウンロードした Motif-public-…-Setup.exe をダブルクリックします。</span></div></li>
+        <li><div><b>青い画面が出たら「詳細情報」→「実行」</b><span>「Windows によって PC が保護されました」と表示されることがあります。Windows 版はまだ発行元の署名がないため、この表示が出ます。</span></div></li>
+        <li><div><b>Motif を開いて、メールアドレスで登録</b><span>登録した日から7日間、すべての機能を無料でお使いいただけます。</span></div></li>
+      </ol>
     </div>
-    <p class="meta rise" style="--d:6">Apple シリコン搭載の Mac · macOS 13 以降 · Claude または ChatGPT のアカウント</p>
+    <p class="meta rise" id="req" style="--d:6">Apple シリコン搭載の Mac · macOS 13 以降 · Claude または ChatGPT のアカウント</p>
   </div>
 </main>
 
@@ -154,12 +159,22 @@
 </footer>
 
 <script>
-  // Start the download by itself on a Mac — after asking the service that the file is there, so a missing build
+  // Start the download by itself on a Mac or a Windows PC — after asking the service that the file is there, so a missing build
   // shows a message here instead of sending the browser to a JSON error. On a phone or a PC: say it is for Mac.
   const ua = navigator.userAgent;
   const mobile = /iPhone|iPad|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const mac = /Macintosh|Mac OS X/.test(ua) && !mobile;
+  const win = /Windows/.test(ua) && !mobile;
   const $ = (id) => document.getElementById(id);
+  // Windows: the same service serves the newest Setup.exe with ?platform=win (unsigned for now: the steps say how past SmartScreen).
+  if (win) {
+    $("dl").href += "?platform=win";
+    $("dl").firstChild.textContent = "Windows 版をダウンロード";
+    $("meta").textContent = "始まらない場合は、上のボタンを押してください · 約 620 MB";
+    $("steps-mac").hidden = true;
+    $("steps-win").hidden = false;
+    $("req").textContent = "Windows 11（64 ビット） · Claude または ChatGPT のアカウント";
+  }
   const url = $("dl").href;
   const ready = () => fetch(url, { method: "HEAD", cache: "no-store" }).then((r) => r.ok).catch(() => false);
   const unavailable = () => {
@@ -171,10 +186,10 @@
     e.preventDefault();
     if (await ready()) location.href = url; else unavailable();
   });
-  if (mac) {
+  if (mac || win) {
     ready().then((ok) => { if (ok) setTimeout(() => { location.href = url; }, 500); else unavailable(); });
   } else {
-    $("title").textContent = "Mac 版をダウンロード";
+    $("title").textContent = "Motif をダウンロード";
     $("meta").hidden = true;
     $("notmac").hidden = false;
   }
